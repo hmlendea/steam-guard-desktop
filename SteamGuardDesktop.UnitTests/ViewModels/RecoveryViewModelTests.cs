@@ -515,6 +515,12 @@ namespace SteamGuardDesktop.UnitTests.Presentation
             public SteamGuardDesktop.Domain.Authenticator.AuthenticatorSecrets? GetSecrets(SteamGuardDesktop.Domain.Account.SteamAccount account) => null;
 
             public AccountAccessTokenResult SaveAccessToken(string steamIdentifier, string accessToken)
+                => SaveAccessToken(steamIdentifier, accessToken, string.Empty);
+
+            public AccountAccessTokenResult SaveAccessToken(
+                string steamIdentifier,
+                string accessToken,
+                string refreshToken)
             {
                 SavedSteamIdentifier = steamIdentifier;
                 SavedAccessToken = accessToken;

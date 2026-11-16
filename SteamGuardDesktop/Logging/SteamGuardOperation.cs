@@ -53,6 +53,11 @@ namespace SteamGuardDesktop.Logging
         public static Operation PollLoginSession => new SteamGuardOperation(nameof(PollLoginSession));
 
         /// <summary>
+        /// Gets the operation that exchanges a refresh token for a new access token.
+        /// </summary>
+        public static Operation RefreshAccessToken => new SteamGuardOperation(nameof(RefreshAccessToken));
+
+        /// <summary>
         /// Gets the operation that enrols an authenticator.
         /// </summary>
         public static Operation AddAuthenticator => new SteamGuardOperation(nameof(AddAuthenticator));

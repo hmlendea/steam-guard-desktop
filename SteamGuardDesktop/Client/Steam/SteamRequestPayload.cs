@@ -101,5 +101,19 @@ namespace SteamGuardDesktop.Client.Steam
         [JsonPropertyName("device_details")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public SteamDeviceDetails? DeviceDetails { get; set; }
+
+        /// <summary>
+        /// Gets or sets the refresh token that is exchanged for a new access token.
+        /// </summary>
+        [JsonPropertyName("refresh_token")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? RefreshToken { get; set; }
+
+        /// <summary>
+        /// Gets or sets the renewal type requested when a token is refreshed.
+        /// </summary>
+        [JsonPropertyName("renewal_type")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? RenewalType { get; set; }
     }
 }

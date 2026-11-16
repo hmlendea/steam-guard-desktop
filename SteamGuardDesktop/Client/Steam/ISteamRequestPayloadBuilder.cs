@@ -49,5 +49,14 @@ namespace SteamGuardDesktop.Client.Steam
         /// <param name="requestId">The opaque request value issued when the sign-in started.</param>
         /// <returns>The JSON payload.</returns>
         string BuildPollSessionPayload(string clientId, string requestId);
+
+        /// <summary>
+        /// Builds the payload that exchanges a refresh token for a new access token.
+        /// </summary>
+        /// <param name="steamIdentifier">The Steam identifier of the account.</param>
+        /// <param name="refreshToken">The refresh token issued by Steam.</param>
+        /// <param name="allowRenewal">Whether Steam may also issue a new refresh token.</param>
+        /// <returns>The JSON payload.</returns>
+        string BuildRefreshAccessTokenPayload(string steamIdentifier, string refreshToken, bool allowRenewal);
     }
 }

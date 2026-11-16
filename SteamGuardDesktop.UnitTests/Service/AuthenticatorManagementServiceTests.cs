@@ -140,6 +140,10 @@ namespace SteamGuardDesktop.UnitTests.Service
             public SteamClientResult<LoginTokens> PollSession(LoginChallenge challenge) =>
                 SteamClientResult<LoginTokens>.Failed("Not supported by this stub.");
 
+            public SteamClientResult<LoginTokens> RefreshAccessToken(
+                string steamIdentifier,
+                string refreshToken) => SteamClientResult<LoginTokens>.Failed("Not supported by this stub.");
+
             public SteamClientResult<AuthenticatorStatus> GetAuthenticatorStatus(
                 string accessToken,
                 string steamIdentifier) => SteamClientResult<AuthenticatorStatus>.Failed("Not supported by this stub.");

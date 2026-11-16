@@ -28,6 +28,11 @@ namespace SteamGuardDesktop.Domain.Authenticator
         public string AccessToken { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the Steam refresh token that renews an expired access token.
+        /// </summary>
+        public string RefreshToken { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets a value indicating whether every mandatory secret is present.
         /// </summary>
         public bool AreSecretsPresent =>

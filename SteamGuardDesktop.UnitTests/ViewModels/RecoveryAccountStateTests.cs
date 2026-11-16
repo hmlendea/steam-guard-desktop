@@ -273,6 +273,12 @@ namespace SteamGuardDesktop.UnitTests.Presentation
                 SteamGuardDesktop.Domain.Account.SteamAccount account) => null;
 
             public AccountAccessTokenResult SaveAccessToken(string steamIdentifier, string accessToken)
+                => SaveAccessToken(steamIdentifier, accessToken, string.Empty);
+
+            public AccountAccessTokenResult SaveAccessToken(
+                string steamIdentifier,
+                string accessToken,
+                string refreshToken)
             {
                 SavedAccessToken = accessToken;
 

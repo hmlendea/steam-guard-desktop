@@ -178,6 +178,11 @@ namespace SteamGuardDesktop.UnitTests.Presentation
             public AccountAccessTokenResult SaveAccessToken(string steamIdentifier, string accessToken) =>
                 AccountAccessTokenResult.Successful();
 
+            public AccountAccessTokenResult SaveAccessToken(
+                string steamIdentifier,
+                string accessToken,
+                string refreshToken) => AccountAccessTokenResult.Successful();
+
             public SteamGuardDesktop.Service.Storage.SecretStoreAvailability GetSecretStoreAvailability() =>
                 SteamGuardDesktop.Service.Storage.SecretStoreAvailability.Available;
         }

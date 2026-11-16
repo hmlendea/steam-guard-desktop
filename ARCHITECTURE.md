@@ -221,7 +221,7 @@ flowchart LR
 | Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
 |---------------|-------|----------------------------|--------------------------|
 | `SteamAccount` | Account store | JSON serialised and encrypted with AES-256-GCM in the user application-data directory | Created on save, removed when the account is removed |
-| Shared, identity, revocation, and access secrets | Credential store | Named entries in the native credential store; encrypted file fallback | Written on save, removed with the account |
+| Shared, identity, revocation, access, and refresh secrets | Credential store | Named entries in the native credential store; encrypted file fallback | Written on save, removed with the account |
 | `SteamGuardCode` | `OtpCodeGenerator` | In memory only | Valid for the remainder of the current 30-second window |
 | `Confirmation` | `SteamConfirmationClient` | In memory only, mapped from the Steam response | Replaced on every refresh and after each decision |
 
@@ -234,6 +234,7 @@ flowchart LR
 | `/mobileconf/ajaxop` | Outbound | HTTPS GET with signed parameters plus `op`, `cid`, and `ck` | Valve | `needsauth` produces a re-authentication result; other failures produce a safe reason |
 | `/mobileconf/details/{id}` | Outbound | HTTPS GET with signed parameters using the `details` tag | Valve | A rejected request produces a safe reason; the HTML fragment is reduced to plain text |
 | `/IAuthenticationService/*` | Outbound | HTTPS GET and POST carrying a protobuf-JSON `input_json` payload | Valve | Credential failures return the message reported by Steam; transport failures produce a safe reason |
+| `/IAuthenticationService/GenerateAccessTokenForApp` | Outbound | HTTPS POST carrying the refresh token, exchanged for a new access token | Valve | A rejected refresh leaves the stored access token in place and the failure is logged |
 | `/ITwoFactorService/*` | Outbound | HTTPS POST carrying a protobuf-JSON `input_json` payload whose request carries the session token as the `access_token` query parameter | Valve | Rejected authenticator operations produce a safe reason; the reported status distinguishes a missing phone number from an authenticator that is already attached, and a bad SMS code from a code that does not match the expected time window; the recovery challenge is started before the code is submitted |
 | `INativeSecretBackend` | Local | Availability probe, then credential read, write, and delete by entry name | Application and operating system | A store that cannot be reached is reported as unavailable, and the encrypted fallback keeps the secret |
 
@@ -421,7 +422,7 @@ dotnet test SteamGuardDesktop.slnx
 
 ## ⚠️ Design Constraints
 
-- **Encrypted session material:** The Steam access token is obtained by signing in or supplied during account setup. The password is used only for the RSA-encrypted exchange and is never persisted.
+- **Encrypted session material:** The Steam access token is obtained by signing in or supplied during account setup, and the refresh token that renews it is stored beside it. Both are renewed through the sign-in exchange, so an expired access token is refreshed before a confirmation request is built. The password is used only for the RSA-encrypted exchange and is never persisted.
 - **Protocol dependency:** Sign-in, confirmation, and authenticator behaviour depend on current Steam endpoints and response shapes; unknown confirmation types are deliberately not actionable.
 - **Fallback storage:** When no native credential store is available, secrets are encrypted with a key derived from machine and user identifiers, which is weaker than a hardware-backed store.
 - **Single assembly:** The layers are enforced by architecture tests rather than project boundaries.

@@ -48,6 +48,9 @@ namespace SteamGuardDesktop.ViewModels
         private string accessToken = string.Empty;
 
         [ObservableProperty]
+        private string refreshToken = string.Empty;
+
+        [ObservableProperty]
         private string guardMessage = string.Empty;
 
         [ObservableProperty]
@@ -209,6 +212,7 @@ namespace SteamGuardDesktop.ViewModels
             }
 
             AccessToken = result.Tokens.AccessToken;
+            RefreshToken = result.Tokens.RefreshToken;
 
             if (!string.IsNullOrWhiteSpace(result.Tokens.SteamIdentifier))
             {
@@ -227,7 +231,7 @@ namespace SteamGuardDesktop.ViewModels
                 return;
             }
 
-            AccountAccessTokenResult tokenResult = accountService.SaveAccessToken(SteamIdentifier, AccessToken);
+            AccountAccessTokenResult tokenResult = accountService.SaveAccessToken(SteamIdentifier, AccessToken, RefreshToken);
 
             if (!tokenResult.IsSuccessful)
             {
@@ -534,6 +538,7 @@ namespace SteamGuardDesktop.ViewModels
             challenge = null;
             enrolledAuthenticator = null;
             AccessToken = string.Empty;
+            RefreshToken = string.Empty;
             GuardCode = string.Empty;
             SmsCode = string.Empty;
             RecoveryCode = string.Empty;
@@ -560,6 +565,7 @@ namespace SteamGuardDesktop.ViewModels
             RecoveryCode = string.Empty;
             IssuedRevocationCode = string.Empty;
             AccessToken = string.Empty;
+            RefreshToken = string.Empty;
             GuardMessage = string.Empty;
             SteamIdentifier = string.Empty;
             challenge = null;
@@ -578,7 +584,7 @@ namespace SteamGuardDesktop.ViewModels
                 return AccountAccessTokenResult.Successful();
             }
 
-            return accountService.SaveAccessToken(SteamIdentifier, AccessToken);
+            return accountService.SaveAccessToken(SteamIdentifier, AccessToken, RefreshToken);
         }
 
         private static string ComposeAccountFailure(AccountSaveResult result)

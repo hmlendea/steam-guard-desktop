@@ -210,17 +210,48 @@ namespace SteamGuardDesktop.ViewModels
         /// <summary>
         /// Gets a value indicating whether a failure must be reported to the user.
         /// </summary>
-        public bool HasFailure => Recovery.HasStatusMessage && Recovery.IsStatusFailure;
+        public bool HasFailure => IsOutcomeFailure;
 
         /// <summary>
         /// Gets a value indicating whether a success must be reported to the user.
         /// </summary>
-        public bool HasSuccess => Recovery.HasStatusMessage && Recovery.IsStatusSuccessful;
+        public bool HasSuccess => IsOutcomeSuccessful;
 
         /// <summary>
         /// Gets the message that reports the outcome of the latest action.
         /// </summary>
         public string OutcomeMessage => Recovery.HasStatusMessage ? Recovery.StatusMessage : StatusMessage;
+
+        /// <summary>
+        /// Gets a value indicating whether the reported outcome is a failure, regardless of which view model
+        /// produced it.
+        /// </summary>
+        private bool IsOutcomeFailure =>
+            Recovery.HasStatusMessage
+                ? Recovery.IsStatusFailure
+                : HasStatusMessage && IsStatusFailure;
+
+        /// <summary>
+        /// Gets a value indicating whether the reported outcome is a success, regardless of which view model
+        /// produced it.
+        /// </summary>
+        private bool IsOutcomeSuccessful =>
+            Recovery.HasStatusMessage
+                ? Recovery.IsStatusSuccessful
+                : HasStatusMessage && IsStatusSuccessful;
+
+        /// <inheritdoc />
+        protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs arguments)
+        {
+            base.OnPropertyChanged(arguments);
+
+            if (arguments.PropertyName is nameof(StatusMessage) or nameof(StatusMessageKind))
+            {
+                OnPropertyChanged(nameof(HasFailure));
+                OnPropertyChanged(nameof(HasSuccess));
+                OnPropertyChanged(nameof(OutcomeMessage));
+            }
+        }
 
         /// <summary>
         /// Gets a value indicating whether account details are currently concealed.

@@ -66,6 +66,7 @@ namespace SteamGuardDesktop.Service.Account
             account.IdentitySecretName = ComposeEntryName(account.Identifier, "identity");
             account.RevocationCodeName = ComposeEntryName(account.Identifier, "revocation");
             account.AccessTokenName = ComposeEntryName(account.Identifier, "access-token");
+            account.RefreshTokenName = ComposeEntryName(account.Identifier, "refresh-token");
 
             SecretStoreResult sharedSecretResult = secretStore.Store(account.SharedSecretName, secrets.SharedSecret.Trim());
             SecretStoreResult identitySecretResult = secretStore.Store(account.IdentitySecretName, secrets.IdentitySecret.Trim());
@@ -85,6 +86,7 @@ namespace SteamGuardDesktop.Service.Account
 
             StoreOptionalSecret(account.RevocationCodeName, secrets.RevocationCode);
             StoreOptionalSecret(account.AccessTokenName, secrets.AccessToken);
+            StoreOptionalSecret(account.RefreshTokenName, secrets.RefreshToken);
 
             try
             {
@@ -126,6 +128,7 @@ namespace SteamGuardDesktop.Service.Account
             secretStore.Remove(account.IdentitySecretName);
             secretStore.Remove(account.RevocationCodeName);
             secretStore.Remove(account.AccessTokenName);
+            secretStore.Remove(account.RefreshTokenName);
 
             try
             {
@@ -172,7 +175,8 @@ namespace SteamGuardDesktop.Service.Account
                 SharedSecret = sharedSecret,
                 IdentitySecret = identitySecret,
                 RevocationCode = secretStore.Retrieve(account.RevocationCodeName) ?? string.Empty,
-                AccessToken = secretStore.Retrieve(account.AccessTokenName) ?? string.Empty
+                AccessToken = secretStore.Retrieve(account.AccessTokenName) ?? string.Empty,
+                RefreshToken = secretStore.Retrieve(account.RefreshTokenName) ?? string.Empty
             };
         }
 
@@ -234,6 +238,13 @@ namespace SteamGuardDesktop.Service.Account
 
         /// <inheritdoc />
         public AccountAccessTokenResult SaveAccessToken(string steamIdentifier, string accessToken)
+            => SaveAccessToken(steamIdentifier, accessToken, string.Empty);
+
+        /// <inheritdoc />
+        public AccountAccessTokenResult SaveAccessToken(
+            string steamIdentifier,
+            string accessToken,
+            string refreshToken)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(steamIdentifier, nameof(steamIdentifier));
             ArgumentException.ThrowIfNullOrWhiteSpace(accessToken, nameof(accessToken));
@@ -247,9 +258,22 @@ namespace SteamGuardDesktop.Service.Account
                 return AccountAccessTokenResult.Failed("The account is not configured.");
             }
 
+            bool wasMetadataChanged = false;
+
             if (string.IsNullOrWhiteSpace(account.AccessTokenName))
             {
                 account.AccessTokenName = ComposeEntryName(account.Identifier, "access-token");
+                wasMetadataChanged = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(account.RefreshTokenName))
+            {
+                account.RefreshTokenName = ComposeEntryName(account.Identifier, "refresh-token");
+                wasMetadataChanged = true;
+            }
+
+            if (wasMetadataChanged)
+            {
                 accountStore.Save(account);
             }
 
@@ -265,6 +289,8 @@ namespace SteamGuardDesktop.Service.Account
                 return AccountAccessTokenResult.Failed(
                     "The access token could not be stored in the platform credential store.");
             }
+
+            StoreOptionalSecret(account.RefreshTokenName, refreshToken);
 
             logger.Info(
                 SteamGuardOperation.StoreSecrets,

@@ -184,6 +184,7 @@ For the detailed description of how the application handles privacy and personal
 | Shared secret | Generate Steam Guard codes | Platform credential store, or the encrypted fallback | Until the account is removed | No |
 | Identity secret | Sign confirmation requests | Platform credential store, or the encrypted fallback | Until the account is removed | No |
 | Steam access token | Authenticate confirmation requests | Platform credential store, or the encrypted fallback | Until the account is removed | Yes |
+| Steam refresh token | Renew an expired access token | Platform credential store, or the encrypted fallback | Until the account is removed | Yes |
 | Revocation code | Remove the authenticator from the account | Platform credential store, or the encrypted fallback | Until the account is removed | Yes |
 | Confirmation details | Describe a pending confirmation before a decision | In memory only | Discarded when the confirmation list is refreshed | Yes |
 | Privacy preferences | Reproduce the data-handling preferences | `settings.json` in the user application-data directory | Until the file is deleted | Yes |
@@ -306,7 +307,7 @@ See [ROADMAP.md](./ROADMAP.md) for planned work and forthcoming changes.
 | A clock warning is displayed | The local clock differs from the Steam clock by more than 30 seconds | Synchronise the operating system clock. |
 | The authenticator activation is refused because of the clock | The activation code is derived from a time window, so a drifting clock produces the wrong code | Synchronise the operating system clock and activate the authenticator again. |
 | The authenticator was issued but not activated | The enrolment was interrupted after Steam attached the authenticator | Use the revocation code shown at enrolment to remove the authenticator, then enrol again. |
-| Confirmations cannot be loaded | The Steam access token is missing or expired | Sign in again to obtain a current access token. |
+| Confirmations cannot be loaded | The Steam access token is missing, or it expired and no refresh token is stored | Sign in again to obtain a current access token and a refresh token. |
 | The sign-in observes that a code is not accepted | Steam only offered approval on an existing device | Approve the sign-in on the device that holds the authenticator. |
 | The sign-in reports that the credentials are incorrect | The account name or password was mistyped | Check the credentials and start the sign-in again. |
 | The authenticator cannot be enrolled | Steam reports status 2 when the account has no phone number, and status 29 when an authenticator is already attached | Add a phone number to the account, or remove the existing authenticator with its revocation code, then enrol again. |

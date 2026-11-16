@@ -7,9 +7,11 @@ using SteamGuardDesktop.Client.Steam;
 using SteamGuardDesktop.Domain.Account;
 using SteamGuardDesktop.Domain.Authenticator;
 using SteamGuardDesktop.Domain.Confirmations;
+using SteamGuardDesktop.Domain.Login;
 using SteamGuardDesktop.Domain.Steam;
 using SteamGuardDesktop.Logging;
 using SteamGuardDesktop.Service.Account;
+using SteamGuardDesktop.Service.Time;
 
 namespace SteamGuardDesktop.Service.Confirmations
 {
@@ -18,9 +20,12 @@ namespace SteamGuardDesktop.Service.Confirmations
     /// </summary>
     public sealed class ConfirmationService(
         ISteamConfirmationClient steamClient,
+        ISteamAuthenticationClient authenticationClient,
         IAccountService accountService,
+        IClock clock,
         ILogger logger) : IConfirmationService
     {
+        private static TimeSpan TokenRenewalTolerance => TimeSpan.FromMinutes(5);
         /// <inheritdoc />
         public ConfirmationListResult GetConfirmations(SteamAccount account)
         {
@@ -107,6 +112,8 @@ namespace SteamGuardDesktop.Service.Confirmations
                 return null;
             }
 
+            string accessToken = RenewAccessTokenIfExpired(account, secrets);
+
             return new ConfirmationRequestContext
             {
                 DeviceIdentifier = account.DeviceIdentifier,
@@ -114,9 +121,43 @@ namespace SteamGuardDesktop.Service.Confirmations
                 Session = new SteamSession
                 {
                     SteamIdentifier = account.SteamIdentifier,
-                    AccessToken = secrets.AccessToken
+                    AccessToken = accessToken
                 }
             };
+        }
+
+        private string RenewAccessTokenIfExpired(SteamAccount account, AuthenticatorSecrets secrets)
+        {
+            if (!SteamTokenExpiryReader.IsExpired(secrets.AccessToken, TokenRenewalTolerance, clock.GetUtcNow()))
+            {
+                return secrets.AccessToken;
+            }
+
+            if (string.IsNullOrWhiteSpace(secrets.RefreshToken))
+            {
+                return secrets.AccessToken;
+            }
+
+            SteamClientResult<LoginTokens> refreshResult = authenticationClient.RefreshAccessToken(
+                account.SteamIdentifier,
+                secrets.RefreshToken);
+
+            if (!refreshResult.IsSuccessful || refreshResult.Value is null)
+            {
+                logger.Warn(
+                    SteamGuardOperation.RefreshAccessToken,
+                    OperationStatus.Failure,
+                    new LogInfo(SteamGuardInfoKey.AccountIdentifier, account.Identifier));
+
+                return secrets.AccessToken;
+            }
+
+            accountService.SaveAccessToken(
+                account.SteamIdentifier,
+                refreshResult.Value.AccessToken,
+                refreshResult.Value.RefreshToken);
+
+            return refreshResult.Value.AccessToken;
         }
     }
 }

@@ -45,6 +45,15 @@ namespace SteamGuardDesktop.Client.Steam
         SteamClientResult<LoginTokens> PollSession(LoginChallenge challenge);
 
         /// <summary>
+        /// Exchanges a refresh token for a new access token, so that a stored session keeps working after its
+        /// access token expires.
+        /// </summary>
+        /// <param name="steamIdentifier">The 64-bit Steam identifier of the account.</param>
+        /// <param name="refreshToken">The refresh token issued by Steam. This value is sensitive.</param>
+        /// <returns>The renewed tokens.</returns>
+        SteamClientResult<LoginTokens> RefreshAccessToken(string steamIdentifier, string refreshToken);
+
+        /// <summary>
         /// Retrieves the authenticator status of an account.
         /// </summary>
         /// <param name="accessToken">The access token of the authenticated session.</param>

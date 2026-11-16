@@ -62,6 +62,18 @@ namespace SteamGuardDesktop.Service.Account
         AccountAccessTokenResult SaveAccessToken(string steamIdentifier, string accessToken);
 
         /// <summary>
+        /// Stores the access token and refresh token that authenticate confirmation requests for an account.
+        /// </summary>
+        /// <param name="steamIdentifier">The 64-bit Steam identifier of the account.</param>
+        /// <param name="accessToken">The access token issued by Steam. This value is sensitive.</param>
+        /// <param name="refreshToken">The refresh token issued by Steam. This value is sensitive.</param>
+        /// <returns>The outcome of the operation.</returns>
+        AccountAccessTokenResult SaveAccessToken(
+            string steamIdentifier,
+            string accessToken,
+            string refreshToken);
+
+        /// <summary>
         /// Reports the availability of the credential store.
         /// </summary>
         /// <returns>The availability of the credential store.</returns>

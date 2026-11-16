@@ -473,6 +473,47 @@ namespace SteamGuardDesktop.IntegrationTests.Steam
                 Does.Not.Contain("access_token"));
         }
 
+        [Test]
+        public void GivenAnExpiredAccessToken_WhenRefreshingIt_ThenTheNewTokenIsReturned()
+        {
+            RecordingHttpMessageHandler handler = new(
+            [
+                RecordingHttpMessageHandler.CreateJsonResponse(
+                    "{\"response\":{\"access_token\":\"renewed-access-token\"}}")
+            ]);
+
+            SteamAuthenticationClient client = BuildClient(handler);
+            SteamClientResult<LoginTokens> result = client.RefreshAccessToken(
+                "76561198028572203",
+                "refresh-token-value");
+
+            Assert.That(result.IsSuccessful);
+            Assert.That(result.Value?.AccessToken, Is.EqualTo("renewed-access-token"));
+            Assert.That(result.Value?.RefreshToken, Is.EqualTo("refresh-token-value"));
+            Assert.That(
+                handler.Requests[0].RequestUri?.AbsolutePath,
+                Is.EqualTo("/IAuthenticationService/GenerateAccessTokenForApp/v1"));
+            Assert.That(
+                System.Net.WebUtility.UrlDecode(handler.RequestBodies[0]),
+                Does.Contain("\"refresh_token\":\"refresh-token-value\""));
+        }
+
+        [Test]
+        public void GivenARefreshTokenThatSteamRejects_WhenRefreshingIt_ThenTheRequestFails()
+        {
+            RecordingHttpMessageHandler handler = new(
+            [
+                RecordingHttpMessageHandler.CreateJsonResponse("{\"response\":{}}")
+            ]);
+
+            SteamAuthenticationClient client = BuildClient(handler);
+            SteamClientResult<LoginTokens> result = client.RefreshAccessToken(
+                "76561198028572203",
+                "refresh-token-value");
+
+            Assert.That(result.IsSuccessful, Is.False);
+        }
+
         private static SteamAuthenticationClient BuildClient(RecordingHttpMessageHandler handler)
             => BuildClient(handler, new SecretRedactor());
 

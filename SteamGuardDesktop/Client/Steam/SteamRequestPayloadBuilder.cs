@@ -103,6 +103,22 @@ namespace SteamGuardDesktop.Client.Steam
             return Serialize(payload);
         }
 
+        /// <inheritdoc />
+        public string BuildRefreshAccessTokenPayload(string steamIdentifier, string refreshToken, bool allowRenewal)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(steamIdentifier, nameof(steamIdentifier));
+            ArgumentException.ThrowIfNullOrWhiteSpace(refreshToken, nameof(refreshToken));
+
+            SteamRequestPayload payload = new()
+            {
+                SteamIdentifier = ParseIdentifier(steamIdentifier),
+                RefreshToken = refreshToken,
+                RenewalType = allowRenewal ? 1 : 0
+            };
+
+            return Serialize(payload);
+        }
+
         private static string Serialize(SteamRequestPayload payload)
             => JsonSerializer.Serialize(payload, SerializerOptions);
 

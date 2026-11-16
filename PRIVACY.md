@@ -28,7 +28,7 @@ This document describes how Steam Guard Desktop at https://github.com/hmlendea/s
 - The Steam ID 64 and an optional account label that identify a configured account.
 - The shared secret used to generate Steam Guard codes.
 - The identity secret used to sign confirmation requests.
-- An optional revocation code and an optional Steam access token.
+- An optional revocation code, an optional Steam access token, and an optional Steam refresh token.
 
 ### Data Generated or Collected by the Application
 

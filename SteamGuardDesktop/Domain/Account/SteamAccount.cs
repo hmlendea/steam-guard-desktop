@@ -26,7 +26,6 @@ namespace SteamGuardDesktop.Domain.Account
         /// Gets or sets the device identifier reported to Steam.
         /// </summary>
         public string DeviceIdentifier { get; set; } = string.Empty;
-
         /// <summary>
         /// Gets or sets the credential store entry name that holds the shared secret.
         /// </summary>
@@ -46,6 +45,11 @@ namespace SteamGuardDesktop.Domain.Account
         /// Gets or sets the credential store entry name that holds the Steam access token.
         /// </summary>
         public string AccessTokenName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the credential store entry name that holds the Steam refresh token.
+        /// </summary>
+        public string RefreshTokenName { get; set; } = string.Empty;
 
         /// <inheritdoc />
         public bool Equals(SteamAccount? other)

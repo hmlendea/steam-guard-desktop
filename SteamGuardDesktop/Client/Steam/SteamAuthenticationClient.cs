@@ -34,6 +34,8 @@ namespace SteamGuardDesktop.Client.Steam
 
         private static string PollSessionMethod => "PollAuthSessionStatus";
 
+        private static string RefreshAccessTokenMethod => "GenerateAccessTokenForApp";
+
         private static string QueryStatusMethod => "QueryStatus";
 
         private static string AddAuthenticatorMethod => "AddAuthenticator";
@@ -258,6 +260,47 @@ namespace SteamGuardDesktop.Client.Steam
             }
 
             return SteamClientResult<LoginTokens>.Failed("Steam did not finish the sign-in in time.");
+        }
+
+        /// <inheritdoc />
+        public SteamClientResult<LoginTokens> RefreshAccessToken(string steamIdentifier, string refreshToken)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(steamIdentifier, nameof(steamIdentifier));
+            ArgumentException.ThrowIfNullOrWhiteSpace(refreshToken, nameof(refreshToken));
+
+            string payload = payloadBuilder.BuildRefreshAccessTokenPayload(steamIdentifier, refreshToken, false);
+
+            SteamClientResult<SteamUnifiedResponsePayload> result = SendRequest(
+                "POST",
+                AuthenticationService,
+                RefreshAccessTokenMethod,
+                payload,
+                string.Empty);
+
+            if (!result.IsSuccessful || result.Value is null)
+            {
+                return SteamClientResult<LoginTokens>.Failed(result.FailureReason);
+            }
+
+            SteamUnifiedResponsePayload responsePayload = result.Value;
+
+            if (string.IsNullOrWhiteSpace(responsePayload.AccessToken))
+            {
+                return SteamClientResult<LoginTokens>.Failed(
+                    "Steam did not issue a new access token.");
+            }
+
+            logger.Info(
+                SteamGuardOperation.RefreshAccessToken,
+                OperationStatus.Success,
+                new LogInfo(SteamGuardInfoKey.AccountIdentifier, steamIdentifier));
+
+            return SteamClientResult<LoginTokens>.Successful(new LoginTokens
+            {
+                SteamIdentifier = steamIdentifier,
+                AccessToken = responsePayload.AccessToken,
+                RefreshToken = responsePayload.RefreshToken ?? refreshToken
+            });
         }
 
         /// <inheritdoc />

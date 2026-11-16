@@ -10,7 +10,13 @@ namespace SteamGuardDesktop.Client.Steam
         /// <summary>
         /// Gets or sets the numeric confirmation type reported by Steam.
         /// </summary>
+        /// <remarks>
+        /// Steam reports this value as either a number or a name, and may report types unknown to this application.
+        /// An unreadable value is reported as zero so that one unknown confirmation cannot hide every other
+        /// confirmation.
+        /// </remarks>
         [JsonPropertyName("type")]
+        [JsonConverter(typeof(ConfirmationTypeJsonConverter))]
         public int Type { get; set; }
 
         /// <summary>

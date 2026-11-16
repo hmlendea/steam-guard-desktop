@@ -60,6 +60,9 @@ namespace SteamGuardDesktop.ViewModels
         private bool isDecisionInProgress;
 
         [ObservableProperty]
+        private bool isRecoveryOutcomeLatest;
+
+        [ObservableProperty]
         private bool isDiscardConfirmed;
 
         [ObservableProperty]
@@ -226,14 +229,19 @@ namespace SteamGuardDesktop.ViewModels
         /// <summary>
         /// Gets the message that reports the outcome of the latest action.
         /// </summary>
-        public string OutcomeMessage => Recovery.HasStatusMessage ? Recovery.StatusMessage : StatusMessage;
+        public string OutcomeMessage => UseRecoveryOutcome ? Recovery.StatusMessage : StatusMessage;
+
+        /// <summary>
+        /// Gets a value indicating whether the latest reported outcome came from the recovery view model.
+        /// </summary>
+        private bool UseRecoveryOutcome => IsRecoveryOutcomeLatest && Recovery.HasStatusMessage;
 
         /// <summary>
         /// Gets a value indicating whether the reported outcome is a failure, regardless of which view model
         /// produced it.
         /// </summary>
         private bool IsOutcomeFailure =>
-            Recovery.HasStatusMessage
+            UseRecoveryOutcome
                 ? Recovery.IsStatusFailure
                 : HasStatusMessage && IsStatusFailure;
 
@@ -242,7 +250,7 @@ namespace SteamGuardDesktop.ViewModels
         /// produced it.
         /// </summary>
         private bool IsOutcomeSuccessful =>
-            Recovery.HasStatusMessage
+            UseRecoveryOutcome
                 ? Recovery.IsStatusSuccessful
                 : HasStatusMessage && IsStatusSuccessful;
 
@@ -253,6 +261,11 @@ namespace SteamGuardDesktop.ViewModels
 
             if (arguments.PropertyName is nameof(StatusMessage) or nameof(StatusMessageKind))
             {
+                if (HasStatusMessage)
+                {
+                    IsRecoveryOutcomeLatest = false;
+                }
+
                 OnPropertyChanged(nameof(HasFailure));
                 OnPropertyChanged(nameof(HasSuccess));
                 OnPropertyChanged(nameof(OutcomeMessage));
@@ -591,6 +604,11 @@ namespace SteamGuardDesktop.ViewModels
             if (arguments.PropertyName is nameof(RecoveryViewModel.StatusMessage) or
                 nameof(RecoveryViewModel.StatusMessageKind))
             {
+                if (Recovery.HasStatusMessage)
+                {
+                    IsRecoveryOutcomeLatest = true;
+                }
+
                 OnPropertyChanged(nameof(HasFailure));
                 OnPropertyChanged(nameof(HasSuccess));
                 OnPropertyChanged(nameof(OutcomeMessage));

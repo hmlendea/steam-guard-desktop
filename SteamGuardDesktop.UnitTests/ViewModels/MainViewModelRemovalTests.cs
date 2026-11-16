@@ -67,6 +67,25 @@ namespace SteamGuardDesktop.UnitTests.ViewModels
         }
 
         [Test]
+        public void GivenARecoverySuccess_WhenTheMainViewReportsAFailure_ThenTheFailureIsVisible()
+        {
+            viewModel.Load();
+
+            viewModel.Recovery.SteamIdentifier = ValidSteamIdentifier;
+            viewModel.Recovery.AccessToken = "access-token-value";
+            viewModel.Recovery.RefreshAuthenticatorStatus();
+
+            Assert.That(viewModel.HasSuccess);
+
+            viewModel.Authenticator.Clear();
+            viewModel.CopyCode();
+
+            Assert.That(viewModel.HasSuccess, Is.False);
+            Assert.That(viewModel.HasFailure);
+            Assert.That(viewModel.OutcomeMessage, Does.Contain("no code"));
+        }
+
+        [Test]
         public void GivenAnAccount_WhenRemovingItAfterConfirmation_ThenItIsDeleted()
         {
             viewModel.Load();
@@ -215,7 +234,12 @@ namespace SteamGuardDesktop.UnitTests.ViewModels
             public SteamGuardDesktop.Service.Authenticator.AuthenticatorStatusResult GetStatus(
                 string steamIdentifier,
                 string accessToken) =>
-                SteamGuardDesktop.Service.Authenticator.AuthenticatorStatusResult.Failed("Not supported by this stub.");
+                SteamGuardDesktop.Service.Authenticator.AuthenticatorStatusResult.Successful(
+                    new SteamGuardDesktop.Domain.Login.AuthenticatorStatus
+                    {
+                        HasMobileAuthenticator = true,
+                        RevocationAttemptsRemaining = 3
+                    });
 
             public SteamGuardDesktop.Service.Authenticator.AuthenticatorOperationResult RemoveAuthenticator(
                 string steamIdentifier,

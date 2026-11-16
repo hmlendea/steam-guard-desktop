@@ -102,6 +102,42 @@ namespace SteamGuardDesktop.IntegrationTests.Steam
         }
 
         [Test]
+        public void GivenAConfirmationListWithStringTypes_WhenRequestingIt_ThenTheEntriesRemainReadable()
+        {
+            RecordingHttpMessageHandler handler = new(
+            [
+                RecordingHttpMessageHandler.CreateJsonResponse(ServerTimePayload),
+                RecordingHttpMessageHandler.CreateJsonResponse(
+                    "{\"success\":true,\"conf\":[{\"type\":\"trade\",\"id\":\"613\",\"creator_id\":\"873\",\"nonce\":\"nonce-value\",\"creation_time\":1617591900,\"headline\":\"Trade offer\",\"summary\":[]}]}")
+            ]);
+
+            SteamConfirmationClient client = BuildClient(handler);
+
+            SteamClientResult<IEnumerable<Confirmation>> result = client.GetConfirmations(BuildContext());
+
+            Assert.That(result.IsSuccessful);
+            Assert.That(Enumerable.First(result.Value!).Type, Is.EqualTo(ConfirmationType.Trade));
+        }
+
+        [Test]
+        public void GivenAnUnknownConfirmationType_WhenRequestingIt_ThenTheEntryIsReturnedAsUnsupported()
+        {
+            RecordingHttpMessageHandler handler = new(
+            [
+                RecordingHttpMessageHandler.CreateJsonResponse(ServerTimePayload),
+                RecordingHttpMessageHandler.CreateJsonResponse(
+                    "{\"success\":true,\"conf\":[{\"type\":\"future_type\",\"id\":\"613\",\"creator_id\":\"873\",\"nonce\":\"nonce-value\",\"creation_time\":1617591900,\"headline\":\"Future\",\"summary\":[]}]}")
+            ]);
+
+            SteamConfirmationClient client = BuildClient(handler);
+
+            SteamClientResult<IEnumerable<Confirmation>> result = client.GetConfirmations(BuildContext());
+
+            Assert.That(result.IsSuccessful);
+            Assert.That(Enumerable.First(result.Value!).Type, Is.EqualTo(ConfirmationType.Unsupported));
+        }
+
+        [Test]
         public void GivenASessionThatSteamRejects_WhenRequestingTheList_ThenAuthenticationIsRequired()
         {
             RecordingHttpMessageHandler handler = new(

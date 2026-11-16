@@ -49,8 +49,19 @@ namespace SteamGuardDesktop.UnitTests.Service
             AccountSaveResult result = accountService.SaveAccount(account, BuildSecrets());
 
             Assert.That(result.IsSuccessful);
-            Assert.That(result.Account?.DeviceIdentifier, Is.EqualTo("186afecb275bf6db9bb855caa9c916dc56b2dc6a"));
+            Assert.That(result.Account?.DeviceIdentifier, Does.StartWith("android:"));
             Assert.That(secretStore.Retrieve(result.Account?.SharedSecretName ?? string.Empty), Is.EqualTo(ValidSharedSecret));
+        }
+
+        [Test]
+        public void GivenAnAccountWithAnIssuedDeviceIdentifier_WhenSavingIt_ThenTheIdentifierIsPreserved()
+        {
+            AccountModel account = BuildAccount();
+            account.DeviceIdentifier = "android:186afecb-275b-f6db-9bb8-55caa9c916dc";
+
+            AccountSaveResult result = accountService.SaveAccount(account, BuildSecrets());
+
+            Assert.That(result.Account?.DeviceIdentifier, Is.EqualTo("android:186afecb-275b-f6db-9bb8-55caa9c916dc"));
         }
 
         [Test]

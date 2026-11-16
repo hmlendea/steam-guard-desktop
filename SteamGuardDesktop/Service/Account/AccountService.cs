@@ -57,7 +57,11 @@ namespace SteamGuardDesktop.Service.Account
 
             account.SteamIdentifier = account.SteamIdentifier.Trim();
             account.Label = string.IsNullOrWhiteSpace(account.Label) ? account.SteamIdentifier : account.Label.Trim();
-            account.DeviceIdentifier = deviceIdentityProvider.DeriveDeviceIdentifier(account.SteamIdentifier);
+
+            if (string.IsNullOrWhiteSpace(account.DeviceIdentifier))
+            {
+                account.DeviceIdentifier = deviceIdentityProvider.DeriveDeviceIdentifier(account.SteamIdentifier);
+            }
             account.SharedSecretName = ComposeEntryName(account.Identifier, "shared");
             account.IdentitySecretName = ComposeEntryName(account.Identifier, "identity");
             account.RevocationCodeName = ComposeEntryName(account.Identifier, "revocation");

@@ -439,7 +439,8 @@ namespace SteamGuardDesktop.ViewModels
                 new SteamAccount
                 {
                     SteamIdentifier = SteamIdentifier,
-                    Label = string.IsNullOrWhiteSpace(AccountName) ? SteamIdentifier : AccountName.Trim()
+                    Label = string.IsNullOrWhiteSpace(AccountName) ? SteamIdentifier : AccountName.Trim(),
+                    DeviceIdentifier = enrolledAuthenticator.DeviceIdentifier
                 },
                 authenticatorManagementService.CreateSecrets(enrolledAuthenticator));
 
@@ -495,7 +496,8 @@ namespace SteamGuardDesktop.ViewModels
                 new SteamAccount
                 {
                     SteamIdentifier = SteamIdentifier,
-                    Label = string.IsNullOrWhiteSpace(AccountName) ? SteamIdentifier : AccountName.Trim()
+                    Label = string.IsNullOrWhiteSpace(AccountName) ? SteamIdentifier : AccountName.Trim(),
+                    DeviceIdentifier = result.Authenticator.DeviceIdentifier
                 },
                 authenticatorManagementService.CreateSecrets(result.Authenticator));
 

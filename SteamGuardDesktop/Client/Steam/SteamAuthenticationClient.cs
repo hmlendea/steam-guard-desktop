@@ -526,7 +526,8 @@ namespace SteamGuardDesktop.Client.Steam
                 SteamIdentifier = steamIdentifier,
                 SharedSecret = SteamSharedSecretEncoder.Encode(responsePayload.SharedSecret),
                 IdentitySecret = Convert.ToBase64String(responsePayload.IdentitySecret),
-                RevocationCode = responsePayload.RevocationCode ?? string.Empty
+                RevocationCode = responsePayload.RevocationCode ?? string.Empty,
+                DeviceIdentifier = responsePayload.DeviceIdentifier ?? string.Empty
             });
         }
 

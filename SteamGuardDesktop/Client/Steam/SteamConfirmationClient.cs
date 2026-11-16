@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 
 using NuciLog.Core;
@@ -33,9 +34,23 @@ namespace SteamGuardDesktop.Client.Steam
 
         private static string SessionCookieName => "steamLoginSecure";
 
-        private static string SessionCookieSeparator => "||";
+        private static string SessionCookieSeparator => "%7C%7C";
+
+        private static string SessionIdentifierCookieName => "sessionid";
+
+        private static int SessionIdentifierByteCount => 16;
 
         private static string SteamIdentifierCookieName => "steamid";
+
+        private static string MobileClientCookieName => "mobileClient";
+
+        private static string MobileClientCookieValue => "android";
+
+        private static string MobileClientVersionCookieName => "mobileClientVersion";
+
+        private static string MobileClientVersionCookieValue => "777777 3.6.4";
+
+        private static string MobileUserAgent => "Dalvik/2.1.0 (Linux; U; Android 9; Valve Steam App Version/3)";
 
         private static string AcceptLanguageHeaderValue => "en-US,en;q=0.9";
 
@@ -304,6 +319,8 @@ namespace SteamGuardDesktop.Client.Steam
             using HttpRequestMessage request = new(HttpMethod.Get, requestAddress);
             request.Headers.Add("Cookie", BuildSessionCookie(context));
             request.Headers.Add("Accept-Language", AcceptLanguageHeaderValue);
+            request.Headers.Add("User-Agent", MobileUserAgent);
+            request.Headers.Add("Origin", SteamCookieDomain);
 
             logger.Debug(
                 operation,
@@ -351,6 +368,12 @@ namespace SteamGuardDesktop.Client.Steam
             => $"{SessionCookieName}={context.Session.SteamIdentifier}" +
                 SessionCookieSeparator +
                 context.Session.AccessToken +
-                $"; {SteamIdentifierCookieName}={context.Session.SteamIdentifier}";
+                $"; {SteamIdentifierCookieName}={context.Session.SteamIdentifier}" +
+                $"; {SessionIdentifierCookieName}={ComposeSessionIdentifier()}" +
+                $"; {MobileClientCookieName}={MobileClientCookieValue}" +
+                $"; {MobileClientVersionCookieName}={MobileClientVersionCookieValue}";
+
+        private static string ComposeSessionIdentifier()
+            => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(SessionIdentifierByteCount));
     }
 }

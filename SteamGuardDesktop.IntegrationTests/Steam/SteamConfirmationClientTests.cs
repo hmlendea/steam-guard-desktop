@@ -47,7 +47,32 @@ namespace SteamGuardDesktop.IntegrationTests.Steam
             Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("a=76561198028572203"));
             Assert.That(
                 handler.Requests[1].Headers.GetValues("Cookie"),
-                Has.Some.Contains("steamLoginSecure=76561198028572203||"));
+                Has.Some.Contains("steamLoginSecure=76561198028572203%7C%7Caccess-token-value"));
+            Assert.That(
+                handler.Requests[1].Headers.GetValues("Cookie"),
+                Has.Some.Contains("sessionid="));
+        }
+
+        [Test]
+        public void GivenAConfirmationList_WhenRequestingIt_ThenTheMobileCookiesAndAgentAreSent()
+        {
+            RecordingHttpMessageHandler handler = new(
+            [
+                RecordingHttpMessageHandler.CreateJsonResponse(ServerTimePayload),
+                RecordingHttpMessageHandler.CreateJsonResponse(EmptyConfirmationPayload)
+            ]);
+
+            SteamConfirmationClient client = BuildClient(handler);
+
+            client.GetConfirmations(BuildContext());
+
+            string cookie = handler.Requests[1].Headers.GetValues("Cookie").First();
+
+            Assert.That(cookie, Does.Contain("mobileClient=android"));
+            Assert.That(cookie, Does.Contain("mobileClientVersion=777777 3.6.4"));
+            Assert.That(
+                string.Join(" ", handler.Requests[1].Headers.GetValues("User-Agent")),
+                Does.Contain("Valve Steam App Version/3"));
         }
 
         [Test]
@@ -162,6 +187,7 @@ namespace SteamGuardDesktop.IntegrationTests.Steam
             Assert.That(result.IsSuccessful);
             Assert.That(handler.Requests[1].RequestUri?.AbsolutePath, Is.EqualTo("/mobileconf/ajaxop"));
             Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("op=allow"));
+            Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("tag=accept"));
             Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("cid=613"));
             Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("ck=nonce-value"));
         }
@@ -188,6 +214,7 @@ namespace SteamGuardDesktop.IntegrationTests.Steam
 
             Assert.That(result.IsSuccessful);
             Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("op=cancel"));
+            Assert.That(handler.Requests[1].RequestUri?.Query, Does.Contain("tag=reject"));
         }
 
         [Test]

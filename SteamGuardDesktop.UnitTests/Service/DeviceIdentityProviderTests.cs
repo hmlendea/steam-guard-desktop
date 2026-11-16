@@ -7,15 +7,28 @@ namespace SteamGuardDesktop.UnitTests.Service
     [TestFixture]
     public sealed class DeviceIdentityProviderTests
     {
-        [TestCase("76561198028572203", "186afecb275bf6db9bb855caa9c916dc56b2dc6a")]
-        [TestCase("76561197960287930", "2d7c26a1d0163311892abc9a235e32f9314df4e4")]
-        public void GivenASteamIdentifier_WhenDerivingTheDeviceIdentifier_ThenTheKnownValueIsProduced(
-            string steamIdentifier,
-            string expectedIdentifier)
+        [TestCase("76561198028572203")]
+        [TestCase("76561197960287930")]
+        public void GivenASteamIdentifier_WhenDerivingTheDeviceIdentifier_ThenItIsPrefixedAndWellFormed(
+            string steamIdentifier)
         {
             DeviceIdentityProvider provider = new();
 
-            Assert.That(provider.DeriveDeviceIdentifier(steamIdentifier), Is.EqualTo(expectedIdentifier));
+            string deviceIdentifier = provider.DeriveDeviceIdentifier(steamIdentifier);
+
+            Assert.That(deviceIdentifier, Does.StartWith("android:"));
+            Assert.That(deviceIdentifier, Has.Length.EqualTo("android:".Length + 36));
+        }
+
+        [Test]
+        public void GivenASteamIdentifier_WhenDerivingTheDeviceIdentifierTwice_ThenADistinctValueIsProducedEachTime()
+        {
+            DeviceIdentityProvider provider = new();
+
+            string firstIdentifier = provider.DeriveDeviceIdentifier("76561198028572203");
+            string secondIdentifier = provider.DeriveDeviceIdentifier("76561198028572203");
+
+            Assert.That(firstIdentifier, Is.Not.EqualTo(secondIdentifier));
         }
 
         [Test]

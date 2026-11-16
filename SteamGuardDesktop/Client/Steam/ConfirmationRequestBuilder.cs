@@ -18,6 +18,10 @@ namespace SteamGuardDesktop.Client.Steam
 
         private static string DetailsTag => "details";
 
+        private static string ApproveTag => "accept";
+
+        private static string DenyTag => "reject";
+
         /// <summary>
         /// Builds the signed query parameters for a request signed at the specified Steam time.
         /// </summary>
@@ -78,9 +82,11 @@ namespace SteamGuardDesktop.Client.Steam
         {
             ArgumentNullException.ThrowIfNull(decision, nameof(decision));
 
+            string decisionTag = ComposeDecisionTag(decision);
+
             List<KeyValuePair<string, string>> parameters =
             [
-                .. BuildSignedParameters(context, ListTag, unixTimeSeconds)
+                .. BuildSignedParameters(context, decisionTag, unixTimeSeconds)
             ];
 
             parameters.Add(new("op", decision.OperationName));
@@ -88,6 +94,16 @@ namespace SteamGuardDesktop.Client.Steam
             parameters.Add(new("ck", decision.Nonce));
 
             return Encode(parameters);
+        }
+
+        private static string ComposeDecisionTag(ConfirmationDecision decision)
+        {
+            if (decision.DecisionType == ConfirmationDecisionType.Approve)
+            {
+                return ApproveTag;
+            }
+
+            return DenyTag;
         }
 
         private static string Encode(IEnumerable<KeyValuePair<string, string>> parameters)

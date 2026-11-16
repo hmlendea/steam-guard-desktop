@@ -1,12 +1,15 @@
 using System;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace SteamGuardDesktop.Service.Authenticator
 {
     /// <summary>
-    /// Derives the stable device identifier that Steam expects for a given account.
+    /// Produces the device identifier that Steam expects for a mobile authenticator.
     /// </summary>
+    /// <remarks>
+    /// Steam treats the identifier as an opaque value that the client chooses when it enrols, so it is generated
+    /// once per account rather than derived from the account. It must stay stable for that account afterwards,
+    /// because the confirmation endpoints report it and an issued identifier must never be replaced.
+    /// </remarks>
     public sealed class DeviceIdentityProvider : IDeviceIdentityProvider
     {
         private static string DevicePrefix => "android:";
@@ -16,10 +19,7 @@ namespace SteamGuardDesktop.Service.Authenticator
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(steamIdentifier, nameof(steamIdentifier));
 
-            byte[] description = Encoding.UTF8.GetBytes(DevicePrefix + steamIdentifier);
-            byte[] digest = SHA1.HashData(description);
-
-            return Convert.ToHexStringLower(digest);
+            return DevicePrefix + Guid.NewGuid();
         }
     }
 }

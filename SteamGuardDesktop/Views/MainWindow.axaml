@@ -80,6 +80,10 @@
                 Click="OnCopyCodeClick" />
         <Button Content="Refresh confirmations"
                 Click="OnRefreshConfirmationsClick" />
+        <CheckBox Content="The authenticator is no longer attached on Steam"
+                  AutomationProperties.Name="Confirm that the authenticator is detached"
+                  FontSize="{DynamicResource StatusFontSize}"
+                  IsChecked="{Binding IsDiscardConfirmed}" />
         <Button Content="Remove account"
                 Click="OnRemoveAccountClick" />
       </StackPanel>

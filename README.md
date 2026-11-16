@@ -52,6 +52,7 @@ A cross-platform desktop application that generates Steam Guard authentication c
 - Lists pending Steam mobile confirmations with type, creation time, headline, and safe context.
 - Approves or denies an individual confirmation and refreshes the list afterwards.
 - Stores account secrets in the platform credential store and removes them with the account.
+- Removing an account deletes the stored secrets, so it requires an explicit confirmation that the authenticator is no longer attached on Steam; without that confirmation the removal is refused and the reasons are shown.
 - Imports a documented account configuration file, then deletes the file so that its secrets are not retained on disk.
 - Signs in to Steam with an account name and password, exchanging the password over an RSA-encrypted request without persisting it.
 - Accepts the guard that Steam requests, whether it is a code sent to the e-mail address or a code from an existing authenticator.
@@ -314,6 +315,7 @@ See [ROADMAP.md](./ROADMAP.md) for planned work and forthcoming changes.
 | The activation reports that the SMS code was rejected | Steam answered with status 89, so the code does not match or has expired | Request a new code and enter it promptly. |
 | The activation reports that the code does not match the expected window | Steam answered with status 88, which means that the local clock differs from the Steam clock | Synchronise the operating system clock and activate the authenticator again. |
 | The credential store is reported as unavailable | The desktop session has no reachable Secret Service or Keychain | Unlock the session credential store or use a supported desktop session. |
+| The account was removed but Steam still asks for a code | The authenticator was still attached when the account was removed, so its secrets were deleted | Recover the account through Steam Support, then enrol the authenticator again. |
 | The account list is empty after moving the data directory from another machine | The encrypted files are bound to the machine and user identifiers, so they cannot be decrypted elsewhere | Remove the `.unreadable` sibling files and add the accounts again. |
 | Saving an account, a secret, or a preference reports that it could not be written | The data directory is read-only, on a full disk, or otherwise protected | Restore write access to the data directory and repeat the action. |
 

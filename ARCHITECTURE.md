@@ -400,6 +400,7 @@ The principal dependency rules are:
 | Contract | Owner | Invariant | Verification | Change Policy |
 |----------|-------|-----------|--------------|---------------|
 | Confirmation signature | `ConfirmationRequestSigner` | Base64 of HMAC-SHA1 over the big-endian Unix timestamp followed by the tag | Unit test with a known fixture | Must remain byte-compatible |
+| Authenticator removal request | `SteamAuthenticationClient` | `revocation_code`, `revocation_reason` of `1`, and `steamguard_scheme` of `2`, authenticated with the access token | Integration test asserting the encoded request | Must follow the current Steam protocol |
 | Confirmation session | `SteamConfirmationClient` | The `steamLoginSecure`, `steamid`, `mobileClient`, and `mobileClientVersion` cookies together with the Steam mobile user agent | Integration test asserting the headers | Must follow the current Steam client behaviour |
 | Two-factor session | `SteamAuthenticationClient` | The session token is carried as the `access_token` query parameter, which the Steam WebAPI accepts, and never as an `Authorization` header | Integration test asserting the query string and the absence of the header | Must follow the current Steam WebAPI convention |
 | Confirmation query parameters | `ConfirmationRequestBuilder` | `p`, `a`, `k`, `t`, `m`, and `tag`, followed by `op`, `cid`, and `ck` | Integration test asserting the encoded request | Must follow the current Steam protocol |

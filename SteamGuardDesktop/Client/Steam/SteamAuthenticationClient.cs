@@ -349,7 +349,7 @@ namespace SteamGuardDesktop.Client.Steam
             string payload = ComposeJson(
                 ("steamid", steamIdentifier),
                 ("revocation_code", revocationCode),
-                ("revocation_reason", "4"),
+                ("revocation_reason", "1"),
                 ("steamguard_scheme", "2"));
 
             SteamClientResult<SteamUnifiedResponsePayload> result = SendRequest(

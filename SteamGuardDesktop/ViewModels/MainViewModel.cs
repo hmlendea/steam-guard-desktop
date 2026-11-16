@@ -60,6 +60,12 @@ namespace SteamGuardDesktop.ViewModels
         private bool isDecisionInProgress;
 
         [ObservableProperty]
+        private bool isDiscardConfirmed;
+
+        [ObservableProperty]
+        private string pendingRemovalIdentifier = string.Empty;
+
+        [ObservableProperty]
         private string confirmationDetails = string.Empty;
 
         /// <summary>
@@ -336,6 +342,28 @@ namespace SteamGuardDesktop.ViewModels
                 return;
             }
 
+            if (!IsDiscardConfirmed)
+            {
+                PendingRemovalIdentifier = SelectedAccount.Identifier;
+
+                ReportStatus(
+                    "Removing the account deletes the stored secrets, including the shared secret and the " +
+                    "revocation code. If the authenticator is still attached on Steam, the account will be " +
+                    "locked out of the app and the authenticator will have to be recovered through Steam. " +
+                    "Set the confirmation and choose Remove account again only if the authenticator is no " +
+                    "longer attached.");
+
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(PendingRemovalIdentifier) &&
+                !string.Equals(PendingRemovalIdentifier, SelectedAccount.Identifier, StringComparison.Ordinal))
+            {
+                ReportStatus("Confirm the removal of the selected account first.");
+
+                return;
+            }
+
             AccountRemovalResult result = accountService.RemoveAccount(SelectedAccount.Identifier);
 
             if (!result.IsSuccessful)
@@ -348,6 +376,8 @@ namespace SteamGuardDesktop.ViewModels
             Confirmations.Clear();
             ConfirmationDetails = string.Empty;
             Authenticator.Clear();
+            IsDiscardConfirmed = false;
+            PendingRemovalIdentifier = string.Empty;
             ClearStatus();
             Load();
         }

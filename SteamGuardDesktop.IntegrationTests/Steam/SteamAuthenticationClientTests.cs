@@ -162,6 +162,12 @@ namespace SteamGuardDesktop.IntegrationTests.Steam
             Assert.That(
                 handler.Requests[0].RequestUri?.Query,
                 Does.Contain("access_token=access-token-value"));
+
+            string decodedBody = System.Net.WebUtility.UrlDecode(handler.RequestBodies[0]);
+
+            Assert.That(decodedBody, Does.Contain("\"revocation_code\":\"revocation-code\""));
+            Assert.That(decodedBody, Does.Contain("\"revocation_reason\":\"1\""));
+            Assert.That(decodedBody, Does.Contain("\"steamguard_scheme\":\"2\""));
         }
 
         [Test]

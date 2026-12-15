@@ -1,22 +1,74 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF1B1D21" />
-  <SolidColorBrush x:Key="AppForegroundBrush" Color="#FFE6E8EB" />
-  <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FF23262B" />
-  <SolidColorBrush x:Key="PanelBorderBrush" Color="#FF353941" />
-  <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#FF9AA1AC" />
-  <SolidColorBrush x:Key="AccentBrush" Color="#FF3B82F6" />
-  <SolidColorBrush x:Key="SuccessBrush" Color="#FF3FBF6F" />
-  <SolidColorBrush x:Key="WarningBrush" Color="#FFE0A020" />
-  <SolidColorBrush x:Key="FailureBrush" Color="#FFE05A5A" />
+  <!--
+    "Aurora" — a deep-space gradient world, restrained neutrals,
+    one electric accent. Inspired by premium gaming clients: ink-navy
+    depths, soft cyan light, generous air, pill controls, hairline
+    borders, and a single luminous code. Every surface in the app
+    paints from these tokens; components never hard-code colour.
+  -->
 
-  <Thickness x:Key="PagePadding">16</Thickness>
-  <Thickness x:Key="PanelPadding">12</Thickness>
-  <Thickness x:Key="SectionSpacing">0,12,0,0</Thickness>
+  <!-- Core palette -->
+  <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF0B1016" />
+  <SolidColorBrush x:Key="AppForegroundBrush" Color="#FFEAF0F6" />
+  <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FF12181F" />
+  <SolidColorBrush x:Key="PanelBorderBrush" Color="#FF26303B" />
+  <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#FF93A4B7" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#FF4FD8E8" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="#FF5ED49A" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#FFF0B95E" />
+  <SolidColorBrush x:Key="FailureBrush" Color="#FFFF7A72" />
 
-  <x:Double x:Key="HeadingFontSize">20</x:Double>
+  <!-- Extended tokens -->
+  <SolidColorBrush x:Key="ElevatedBackgroundBrush" Color="#FF1A222B" />
+  <SolidColorBrush x:Key="SubtleBackgroundBrush" Color="#0DFFFFFF" />
+  <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#1AFFFFFF" />
+  <SolidColorBrush x:Key="PressedBackgroundBrush" Color="#26FFFFFF" />
+  <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FF0B1016" />
+  <SolidColorBrush x:Key="AccentMutedBrush" Color="#FF2A4A52" />
+  <SolidColorBrush x:Key="DangerBackgroundBrush" Color="#FF2E1F22" />
+  <SolidColorBrush x:Key="SuccessBackgroundBrush" Color="#FF17352A" />
+  <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FF382E17" />
+  <SolidColorBrush x:Key="CodeGlowBrush" Color="#FF6FE3F2" />
+  <SolidColorBrush x:Key="FocusRingBrush" Color="#FF7FE8F7" />
+  <SolidColorBrush x:Key="TrackBrush" Color="#FF27313D" />
+  <SolidColorBrush x:Key="SegOnBrush" Color="#FF2E4250" />
+
+  <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#FF16222E" />
+    <GradientStop Offset="0.55" Color="#FF101823" />
+    <GradientStop Offset="1" Color="#FF0C1219" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+    <GradientStop Offset="0" Color="#FF4FD8E8" />
+    <GradientStop Offset="1" Color="#FF6FA8F0" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="WindowGlowBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#FF17232F" />
+    <GradientStop Offset="0.45" Color="#FF0B1016" />
+    <GradientStop Offset="1" Color="#FF090D11" />
+  </LinearGradientBrush>
+
+  <!-- Type scale -->
+  <x:Double x:Key="DisplayFontSize">54</x:Double>
+  <x:Double x:Key="HeadingFontSize">22</x:Double>
+  <x:Double x:Key="TitleFontSize">16</x:Double>
   <x:Double x:Key="BodyFontSize">14</x:Double>
   <x:Double x:Key="StatusFontSize">12</x:Double>
-  <x:Double x:Key="CodeDisplayFontSize">48</x:Double>
-  <x:Double x:Key="SidebarWidth">240</x:Double>
+  <x:Double x:Key="CaptionFontSize">11</x:Double>
+  <x:Double x:Key="CodeDisplayFontSize">54</x:Double>
+
+  <!-- Geometry -->
+  <Thickness x:Key="PagePadding">24</Thickness>
+  <Thickness x:Key="PanelPadding">18</Thickness>
+  <Thickness x:Key="CardPadding">20</Thickness>
+  <Thickness x:Key="SectionSpacing">0,14,0,0</Thickness>
+  <x:Double x:Key="SidebarWidth">276</x:Double>
+  <x:Double x:Key="FieldWidth">360</x:Double>
+  <CornerRadius x:Key="CardCornerRadius">14</CornerRadius>
+  <CornerRadius x:Key="FieldCornerRadius">9</CornerRadius>
+  <CornerRadius x:Key="PillCornerRadius">999</CornerRadius>
+
+  <DropShadowEffect x:Key="CardShadow" BlurRadius="18" OffsetX="0" OffsetY="4" Color="#FF000000" Opacity="0.32" />
+  <DropShadowEffect x:Key="CodeShadow" BlurRadius="22" OffsetX="0" OffsetY="2" Color="#FF4FD8E8" Opacity="0.30" />
 </ResourceDictionary>

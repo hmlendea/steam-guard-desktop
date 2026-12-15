@@ -1,0 +1,459 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SteamGuardDesktop.ViewModels"
+        xmlns:automation="using:Avalonia.Automation"
+        x:Class="SteamGuardDesktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Authenticator"
+        Width="1120"
+        Height="740"
+        MinWidth="880"
+        MinHeight="600"
+        Background="{DynamicResource AppBackgroundBrush}">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://SteamGuardDesktop/Views/ThemeResources.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <DockPanel Background="{DynamicResource WindowGlowBrush}">
+
+    <!-- ═══ Header ═══ -->
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource PanelBackgroundBrush}"
+            BorderBrush="{DynamicResource PanelBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="24,16">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <Border Width="42" Height="42" CornerRadius="11"
+                  Background="{DynamicResource AccentGradientBrush}"
+                  Effect="{StaticResource CodeShadow}">
+            <TextBlock Text="◈" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{DynamicResource AccentForegroundBrush}" FontWeight="Bold" />
+          </Border>
+          <StackPanel Spacing="1" VerticalAlignment="Center">
+            <TextBlock Text="Authenticator" FontSize="19" FontWeight="SemiBold"
+                       Foreground="{DynamicResource AppForegroundBrush}" LetterSpacing="0.3" />
+            <TextBlock Text="TWO-FACTOR SIGN-IN, AT A GLANCE" Classes="CaptionText" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Classes="inset" Padding="12,7" CornerRadius="999"
+                  IsVisible="{Binding IsBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <ProgressBar IsIndeterminate="True" Width="42" Height="4" />
+              <TextBlock Text="Working…" Classes="SecondaryText" />
+            </StackPanel>
+          </Border>
+          <Button Content="👁  Reveal account"
+                  Classes="ghost"
+                  IsVisible="{Binding AreAccountDetailsConcealed}"
+                  AutomationProperties.Name="Reveal concealed account details"
+                  Click="OnToggleAccountVisibilityClick" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ═══ Outcome banner ═══ -->
+    <Border DockPanel.Dock="Top" Padding="24,0,24,0">
+      <StackPanel Spacing="8" Margin="0,10,0,0">
+        <Border Classes="inset" Background="{DynamicResource DangerBackgroundBrush}"
+                BorderBrush="{DynamicResource FailureBrush}"
+                IsVisible="{Binding HasFailure}" Padding="14,10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="⚠" Foreground="{DynamicResource FailureBrush}" FontSize="15" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding OutcomeMessage}" Foreground="{DynamicResource AppForegroundBrush}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <Border Classes="inset" Background="{DynamicResource SuccessBackgroundBrush}"
+                BorderBrush="{DynamicResource SuccessBrush}"
+                IsVisible="{Binding HasSuccess}" Padding="14,10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="✓" Foreground="{DynamicResource SuccessBrush}" FontSize="15" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding OutcomeMessage}"
+                       AutomationProperties.Name="Successful outcome"
+                       Foreground="{DynamicResource AppForegroundBrush}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- ═══ Body ═══ -->
+    <Grid ColumnDefinitions="276,*">
+
+      <!-- ─── Sidebar ─── -->
+      <Border Grid.Column="0"
+              Background="{DynamicResource PanelBackgroundBrush}"
+              BorderBrush="{DynamicResource PanelBorderBrush}"
+              BorderThickness="0,0,1,0">
+        <DockPanel Margin="18,20,18,18">
+          <StackPanel DockPanel.Dock="Top" Spacing="14">
+            <DockPanel>
+              <TextBlock Text="ACCOUNTS" Classes="CaptionText" VerticalAlignment="Center" />
+              <Button DockPanel.Dock="Right" Content="＋  Add" Classes="ghost"
+                      HorizontalAlignment="Right" Padding="10,4"
+                      FontSize="{DynamicResource StatusFontSize}"
+                      Click="OnNavClick" Tag="setup" />
+            </DockPanel>
+
+            <ListBox ItemsSource="{Binding Accounts}"
+                     SelectedItem="{Binding SelectedAccount}"
+                     AutomationProperties.Name="Configured accounts">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccountItemViewModel">
+                  <StackPanel Spacing="2">
+                    <TextBlock Foreground="{DynamicResource AppForegroundBrush}"
+                               FontSize="{DynamicResource BodyFontSize}" FontWeight="SemiBold"
+                               Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="{DynamicResource StatusFontSize}"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"
+                               Text="{Binding SteamIdentifier}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Text="No accounts yet. Add one to generate a sign-in code."
+                       Classes="SecondaryText" TextWrapping="Wrap"
+                       IsVisible="{Binding !HasAccounts}" />
+
+            <Separator Background="{DynamicResource PanelBorderBrush}" Height="1" />
+
+            <TextBlock Text="NAVIGATE" Classes="CaptionText" />
+            <StackPanel Spacing="4">
+              <Button Content="⌂   Code" Classes="nav" HorizontalContentAlignment="Left"
+                      Click="OnNavClick" Tag="code" />
+              <Button Content="✓   Confirmations" Classes="nav" HorizontalContentAlignment="Left"
+                      Click="OnNavClick" Tag="confirmations" />
+              <Button Content="⚙   Settings" Classes="nav" HorizontalContentAlignment="Left"
+                      Click="OnNavClick" Tag="settings" />
+              <Button Content="⛨   Recovery" Classes="nav" HorizontalContentAlignment="Left"
+                      Click="OnNavClick" Tag="recovery" />
+            </StackPanel>
+
+            <Separator Background="{DynamicResource PanelBorderBrush}" Height="1" />
+          </StackPanel>
+
+          <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+            <CheckBox Content="Authenticator is no longer attached"
+                      AutomationProperties.Name="Confirm that the authenticator is detached"
+                      FontSize="{DynamicResource StatusFontSize}"
+                      IsChecked="{Binding IsDiscardConfirmed}"
+                      IsVisible="{Binding HasAccounts}" />
+            <Button Content="Remove selected account" Classes="danger"
+                    HorizontalAlignment="Stretch"
+                    Click="OnRemoveAccountClick" />
+            <TextBlock Text="Removal deletes stored secrets. Only remove when the authenticator is detached."
+                       Classes="SecondaryText" TextWrapping="Wrap" FontSize="{DynamicResource CaptionFontSize}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- ─── Main stage ─── -->
+      <ScrollViewer Grid.Column="1" Padding="28,24,28,12">
+        <StackPanel MaxWidth="640" HorizontalAlignment="Left" Spacing="22">
+
+          <!-- Empty state -->
+          <Border Classes="hero" IsVisible="{Binding !HasAccounts}">
+            <StackPanel Spacing="12" MaxWidth="420">
+              <TextBlock Text="◈" FontSize="34" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="Secure sign-in, in one place" Classes="SectionTitleText" FontSize="20" />
+              <TextBlock Text="Add the account that this authenticator belongs to. A one-time code will appear here, ready to copy into sign-in whenever you need it."
+                         Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" />
+              <Button Content="Add an account" Classes="primary" HorizontalAlignment="Left"
+                      Click="OnNavClick" Tag="setup" />
+            </StackPanel>
+          </Border>
+
+          <!-- ═══ CODE ═══ -->
+          <StackPanel x:Name="CodeSection" Spacing="14">
+            <TextBlock Text="SIGN-IN CODE" Classes="CaptionText" />
+
+            <Border Classes="hero" Padding="28,26">
+              <StackPanel Spacing="12">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="↻  Refresh" Click="OnRefreshCodeClick" />
+                    <Button Content="⎘  Copy code" Classes="primary" Click="OnCopyCodeClick" />
+                  </StackPanel>
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding SelectedAccount.Label, FallbackValue=No account selected}"
+                               FontSize="{DynamicResource TitleFontSize}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AppForegroundBrush}" />
+                    <TextBlock Text="{Binding SelectedAccount.SteamIdentifier}"
+                               Classes="SecondaryText" />
+                  </StackPanel>
+                </DockPanel>
+
+                <TextBlock Text="{Binding Authenticator.CurrentCode}"
+                           AutomationProperties.Name="Current Steam Guard code"
+                           FontSize="{DynamicResource CodeDisplayFontSize}"
+                           FontWeight="SemiBold" LetterSpacing="6"
+                           Foreground="{DynamicResource CodeGlowBrush}"
+                           Effect="{StaticResource CodeShadow}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <ProgressBar Value="{Binding Authenticator.RemainingSeconds}"
+                               Maximum="30" Width="180" Height="6" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Authenticator.RemainingSeconds, StringFormat='{}{0}s remaining'}"
+                             AutomationProperties.Name="Seconds remaining for the current code"
+                             Classes="SecondaryText" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Warnings -->
+            <StackPanel Spacing="8">
+              <Border Classes="inset" Background="{DynamicResource WarningBackgroundBrush}"
+                      BorderBrush="{DynamicResource WarningBrush}" Padding="14,10"
+                      IsVisible="{Binding Authenticator.HasClockWarning}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="◷" Foreground="{DynamicResource WarningBrush}" FontSize="16" VerticalAlignment="Center" />
+                  <TextBlock Text="Your system clock differs from the service clock. Codes may be rejected — sync your clock and refresh."
+                             Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Border Classes="inset" Background="{DynamicResource WarningBackgroundBrush}"
+                      BorderBrush="{DynamicResource WarningBrush}" Padding="14,10"
+                      IsVisible="{Binding Authenticator.HasSecretProblem}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="⚠" Foreground="{DynamicResource WarningBrush}" FontSize="15" VerticalAlignment="Center" />
+                  <TextBlock Text="The account secrets are invalid or unavailable. Refresh the code, or re-add the account."
+                             Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Border Classes="inset" Background="{DynamicResource WarningBackgroundBrush}"
+                      BorderBrush="{DynamicResource WarningBrush}" Padding="14,10"
+                      IsVisible="{Binding IsSecretStoreUnavailable}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="⛨" Foreground="{DynamicResource WarningBrush}" FontSize="15" VerticalAlignment="Center" />
+                  <TextBlock Text="The credential store is unavailable on this device."
+                             Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Border Classes="inset" Background="{DynamicResource WarningBackgroundBrush}"
+                      BorderBrush="{DynamicResource WarningBrush}" Padding="14,10"
+                      IsVisible="{Binding AreAccountDetailsConcealed}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="👁" Foreground="{DynamicResource WarningBrush}" FontSize="15" VerticalAlignment="Center" />
+                  <TextBlock Text="Account details are hidden while the window is inactive. Reveal them from the top bar."
+                             Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- ═══ CONFIRMATIONS ═══ -->
+          <StackPanel x:Name="ConfirmationsSection" Spacing="14">
+            <DockPanel>
+              <TextBlock Text="PENDING CONFIRMATIONS" Classes="CaptionText" VerticalAlignment="Center" />
+              <Button DockPanel.Dock="Right" Content="↻  Refresh" HorizontalAlignment="Right"
+                      Click="OnRefreshConfirmationsClick" />
+            </DockPanel>
+
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <TextBlock Text="Nothing awaiting a decision."
+                           Classes="SecondaryText" IsVisible="{Binding !HasConfirmations}" />
+
+                <ListBox AutomationProperties.Name="Pending confirmations"
+                         ItemsSource="{Binding Confirmations}"
+                         SelectedItem="{Binding SelectedConfirmation}"
+                         MaxHeight="260">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ConfirmationItemViewModel">
+                      <StackPanel Spacing="3">
+                        <TextBlock Foreground="{DynamicResource AppForegroundBrush}"
+                                   FontWeight="SemiBold" Text="{Binding Headline}" TextWrapping="Wrap" />
+                        <TextBlock FontSize="{DynamicResource StatusFontSize}"
+                                   Foreground="{DynamicResource AccentBrush}" Text="{Binding TypeName}" />
+                        <TextBlock FontSize="{DynamicResource StatusFontSize}"
+                                   Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                   Text="{Binding Summary}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Border Classes="inset" IsVisible="{Binding HasConfirmationDetails}">
+                  <TextBlock Text="{Binding ConfirmationDetails}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource AppForegroundBrush}" />
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock VerticalAlignment="Center" Classes="SecondaryText"
+                             Text="{Binding SelectedConfirmation.CreatedAtDisplay}" />
+                  <Button Content="Show details" IsEnabled="{Binding !IsBusy}" Click="OnShowDetailsClick" />
+                  <Button Content="Approve" Classes="approve" IsEnabled="{Binding !IsBusy}" Click="OnApproveClick" />
+                  <Button Content="Deny" Classes="deny" IsEnabled="{Binding !IsBusy}" Click="OnDenyClick" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ═══ SETTINGS ═══ -->
+          <StackPanel x:Name="SettingsSection" Spacing="14">
+            <TextBlock Text="SETTINGS" Classes="CaptionText" />
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <CheckBox Content="Hide account details while the window is inactive"
+                          IsChecked="{Binding IsAccountLockingEnabled}" />
+                <TextBlock Text="When you switch away, the code and confirmations are cleared until you reveal them again."
+                           Classes="SecondaryText" TextWrapping="Wrap" Margin="52,0,0,0" />
+                <Separator Background="{DynamicResource PanelBorderBrush}" Height="1" />
+                <CheckBox Content="Allow secrets to be revealed on request"
+                          IsChecked="{Binding IsSecretRevealEnabled}" />
+                <TextBlock Text="Needed to view secrets while adding an account. Off by default."
+                           Classes="SecondaryText" TextWrapping="Wrap" Margin="52,0,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ═══ SETUP ═══ -->
+          <StackPanel x:Name="SetupSection" Spacing="14">
+            <TextBlock Text="ADD ACCOUNT" Classes="CaptionText" />
+            <Border Classes="card">
+              <StackPanel Spacing="12" MaxWidth="480">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="SERVICE ID" Classes="CaptionText" />
+                  <TextBox Watermark="Steam ID 64" Text="{Binding AccountSetup.SteamIdentifier}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="LABEL" Classes="CaptionText" />
+                  <TextBox Watermark="A friendly name for this account" Text="{Binding AccountSetup.Label}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="SHARED SECRET" Classes="CaptionText" />
+                  <TextBox Watermark="Shared secret" Text="{Binding AccountSetup.SharedSecret}"
+                           PasswordChar="{Binding AccountSetup.SecretMaskCharacter}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="IDENTITY SECRET" Classes="CaptionText" />
+                  <TextBox Watermark="Identity secret" Text="{Binding AccountSetup.IdentitySecret}"
+                           PasswordChar="{Binding AccountSetup.SecretMaskCharacter}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="REVOCATION CODE" Classes="CaptionText" />
+                  <TextBox Watermark="Revocation code" Text="{Binding AccountSetup.RevocationCode}"
+                           PasswordChar="{Binding AccountSetup.SecretMaskCharacter}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="ACCESS TOKEN" Classes="CaptionText" />
+                  <TextBox Watermark="Access token" Text="{Binding AccountSetup.AccessToken}"
+                           PasswordChar="{Binding AccountSetup.SecretMaskCharacter}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Button Content="Save account" Classes="primary" Click="OnSaveAccountClick" />
+                  <Button Content="Reveal secrets"
+                          IsVisible="{Binding AccountSetup.IsSecretRevealAllowed}"
+                          Click="OnToggleSecretVisibilityClick" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ═══ RECOVERY ═══ -->
+          <StackPanel x:Name="RecoverySection" Spacing="14">
+            <TextBlock Text="SIGN-IN &amp; RECOVERY" Classes="CaptionText" />
+            <Border Classes="card">
+              <StackPanel Spacing="16" MaxWidth="480">
+
+                <StackPanel Spacing="6">
+                  <TextBlock Text="ACCOUNT NAME" Classes="CaptionText" />
+                  <TextBox Watermark="Account name" Text="{Binding Recovery.AccountName}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="PASSWORD" Classes="CaptionText" />
+                  <TextBox Watermark="Password" Text="{Binding Recovery.Password}" PasswordChar="*" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Button Content="Sign in" Classes="primary" Click="OnBeginSignInClick" />
+                  <Button Content="Sign out" IsVisible="{Binding Recovery.IsSignInStarted}" Click="OnSignOutClick" />
+                </StackPanel>
+
+                <StackPanel Spacing="8" IsVisible="{Binding Recovery.IsSignInStarted}">
+                  <Separator Background="{DynamicResource PanelBorderBrush}" Height="1" />
+                  <TextBlock Text="{Binding Recovery.GuardMessage}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource AppForegroundBrush}" />
+                  <TextBlock Text="Enter the guard code, then complete the sign-in. If the prompt asks you to approve on another device, complete the sign-in directly."
+                             Classes="SecondaryText" TextWrapping="Wrap" />
+                  <TextBox Watermark="Guard code" IsVisible="{Binding Recovery.IsCodeRequired}"
+                           Text="{Binding Recovery.GuardCode}" MaxWidth="220" HorizontalAlignment="Left" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Content="Submit code" IsVisible="{Binding Recovery.IsCodeRequired}" Click="OnSubmitGuardCodeClick" />
+                    <Button Content="Complete sign-in" Classes="primary" Click="OnCompleteSignInClick" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding Recovery.IsGuardSubmitted}">
+              <StackPanel Spacing="14" MaxWidth="480">
+                <TextBlock Text="Authenticator" Classes="SectionTitleText" />
+                <TextBlock Text="Check the attached authenticator, start lost-device recovery, or enrol a new one. Remaining removal attempts are reported by the status check."
+                           Classes="SecondaryText" TextWrapping="Wrap" />
+                <Border Classes="inset" IsVisible="{Binding Recovery.HasIssuedRevocationCode}">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="YOUR NEW REVOCATION CODE — STORE IT SAFELY" Classes="CaptionText" />
+                    <TextBlock Text="{Binding Recovery.IssuedRevocationCode}"
+                               AutomationProperties.Name="Issued revocation code"
+                               Foreground="{DynamicResource CodeGlowBrush}" FontWeight="SemiBold"
+                               FontSize="16" LetterSpacing="1" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="REVOCATION CODE" Classes="CaptionText" />
+                  <TextBox Watermark="Revocation code" Text="{Binding Recovery.RecoveryCode}" PasswordChar="*" />
+                </StackPanel>
+                <WrapPanel Orientation="Horizontal">
+                  <Button Content="Check status" Margin="0,0,8,8" Click="OnCheckAuthenticatorStatusClick" />
+                  <Button Content="Start recovery" Margin="0,0,8,8" Click="OnStartLostDeviceRecoveryClick" />
+                  <Button Content="Remove authenticator" Classes="danger" Margin="0,0,8,8" Click="OnRemoveAuthenticatorClick" />
+                  <Button Content="Enrol authenticator" Classes="primary" Margin="0,0,8,8"
+                          IsVisible="{Binding Recovery.CanEnrolAuthenticator}" Click="OnEnrolAuthenticatorClick" />
+                  <Button Content="Activate authenticator" Classes="primary" Margin="0,0,8,8"
+                          IsVisible="{Binding Recovery.HasPendingActivation}" Click="OnFinalizeAuthenticatorClick" />
+                </WrapPanel>
+                <StackPanel Spacing="6" IsVisible="{Binding Recovery.IsSmsCodeRequired}">
+                  <TextBlock Text="SMS CODE" Classes="CaptionText" />
+                  <TextBox Watermark="SMS code" Text="{Binding Recovery.SmsCode}"
+                           MaxWidth="220" HorizontalAlignment="Left" />
+                </StackPanel>
+                <Button Content="Recover lost device" Classes="primary" HorizontalAlignment="Left"
+                        IsVisible="{Binding Recovery.IsRecoveringLostDevice}"
+                        Click="OnRecoverLostDeviceClick" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <TextBlock Text="Codes refresh every 30 seconds. Copy a code and paste it into sign-in within its window."
+                     Classes="SecondaryText" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+
+  <Window.Styles>
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="14,9" />
+      <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.nav.active">
+      <Setter Property="Background" Value="{DynamicResource SegOnBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,3,0" />
+    </Style>
+  </Window.Styles>
+</Window>
